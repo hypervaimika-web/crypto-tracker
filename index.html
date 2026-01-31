@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crypto Portfolio Tracker | Strakyo</title>
+  <meta name="description" content="Track your crypto portfolio with real-time prices">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 50%, #0a0a0f 100%);
+      min-height: 100vh;
+      color: #e0e0e0;
+      padding: 20px;
+    }
+
+    .back-link {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      color: #888;
+      text-decoration: none;
+      font-size: 14px;
+      transition: color 0.3s;
+      z-index: 100;
+    }
+
+    .back-link:hover {
+      color: #a855f7;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding-top: 40px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .logo {
+      font-size: 48px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #a855f7 0%, #06b6d4 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: #888;
+      font-size: 1rem;
+    }
+
+    /* Portfolio Summary */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .summary-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .summary-label {
+      font-size: 12px;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    .summary-value {
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    .summary-value.positive {
+      color: #22c55e;
+    }
+
+    .summary-value.negative {
+      color: #ef4444;
+    }
+
+    /* Holdings Section */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+
+    .add-btn {
+      background: linear-gradient(135deg, #a855f7 0%, #06b6d4 100%);
+      border: none;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .add-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 20px rgba(168, 85, 247, 0.4);
+    }
+
+    /* Holdings Table */
+    .holdings-table {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+
+    .table-header {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr 1fr 60px;
+      padding: 16px 20px;
+      background: rgba(255,255,255,0.02);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      font-size: 12px;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .holding-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr 1fr 60px;
+      padding: 16px 20px;
+      align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      transition: background 0.2s;
+    }
+
+    .holding-row:hover {
+      background: rgba(255,255,255,0.02);
+    }
+
+    .holding-row:last-child {
+      border-bottom: none;
+    }
+
+    .coin-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .coin-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(168, 85, 247, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .coin-name {
+      font-weight: 600;
+    }
+
+    .coin-symbol {
+      font-size: 12px;
+      color: #888;
+    }
+
+    .change-positive {
+      color: #22c55e;
+    }
+
+    .change-negative {
+      color: #ef4444;
+    }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      color: #666;
+      cursor: pointer;
+      font-size: 18px;
+      padding: 5px;
+      transition: color 0.2s;
+    }
+
+    .delete-btn:hover {
+      color: #ef4444;
+    }
+
+    /* Add Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.8);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      background: #1a1a2e;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 20px;
+      padding: 30px;
+      width: 90%;
+      max-width: 400px;
+    }
+
+    .modal h2 {
+      font-size: 1.5rem;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      background: rgba(255,255,255,0.05);
+      color: white;
+      font-size: 16px;
+      font-family: inherit;
+    }
+
+    .form-group input:focus, .form-group select:focus {
+      outline: none;
+      border-color: #a855f7;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    .modal-actions button {
+      flex: 1;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .cancel-btn {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: #888;
+    }
+
+    .cancel-btn:hover {
+      background: rgba(255,255,255,0.1);
+      color: white;
+    }
+
+    .save-btn {
+      background: linear-gradient(135deg, #a855f7 0%, #06b6d4 100%);
+      border: none;
+      color: white;
+    }
+
+    .save-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 20px rgba(168, 85, 247, 0.4);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #666;
+    }
+
+    .empty-state .icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 40px;
+      color: #666;
+      font-size: 14px;
+    }
+
+    footer a {
+      color: #a855f7;
+      text-decoration: none;
+    }
+
+    /* Loading */
+    .loading {
+      text-align: center;
+      padding: 20px;
+      color: #888;
+    }
+
+    .loading::after {
+      content: '';
+      animation: dots 1.5s infinite;
+    }
+
+    @keyframes dots {
+      0%, 20% { content: '.'; }
+      40% { content: '..'; }
+      60%, 100% { content: '...'; }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .table-header, .holding-row {
+        grid-template-columns: 2fr 1fr 1fr 40px;
+      }
+      
+      .table-header > *:nth-child(3),
+      .table-header > *:nth-child(4),
+      .holding-row > *:nth-child(3),
+      .holding-row > *:nth-child(4) {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="https://hypervaimika-web.github.io/link-hub/" class="back-link">← Back to Strakyo</a>
+  
+  <div class="container">
+    <header class="header">
+      <div class="logo">📊</div>
+      <h1>Crypto Portfolio</h1>
+      <p class="subtitle">Track your holdings with real-time prices</p>
+    </header>
+
+    <!-- Portfolio Summary -->
+    <div class="summary-grid">
+      <div class="summary-card">
+        <div class="summary-label">Total Value</div>
+        <div class="summary-value" id="totalValue">$0.00</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-label">24h Change</div>
+        <div class="summary-value" id="totalChange">$0.00</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-label">Holdings</div>
+        <div class="summary-value" id="holdingsCount">0</div>
+      </div>
+    </div>
+
+    <!-- Holdings -->
+    <div class="section-header">
+      <h2 class="section-title">Your Holdings</h2>
+      <button class="add-btn" onclick="openModal()">+ Add Coin</button>
+    </div>
+
+    <div class="holdings-table">
+      <div class="table-header">
+        <div>Coin</div>
+        <div>Amount</div>
+        <div>Price</div>
+        <div>24h</div>
+        <div>Value</div>
+        <div></div>
+      </div>
+      <div id="holdingsList">
+        <div class="loading">Loading prices</div>
+      </div>
+    </div>
+
+    <footer>
+      Built with 💜 by <a href="https://github.com/hypervaimika-web">Mika</a>
+    </footer>
+  </div>
+
+  <!-- Add Modal -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal">
+      <h2>Add Holding</h2>
+      <form id="addForm" onsubmit="addHolding(event)">
+        <div class="form-group">
+          <label>Coin</label>
+          <select id="coinSelect" required>
+            <option value="">Select a coin</option>
+            <option value="bitcoin">Bitcoin (BTC)</option>
+            <option value="ethereum">Ethereum (ETH)</option>
+            <option value="solana">Solana (SOL)</option>
+            <option value="cardano">Cardano (ADA)</option>
+            <option value="ripple">XRP (XRP)</option>
+            <option value="dogecoin">Dogecoin (DOGE)</option>
+            <option value="polkadot">Polkadot (DOT)</option>
+            <option value="chainlink">Chainlink (LINK)</option>
+            <option value="avalanche-2">Avalanche (AVAX)</option>
+            <option value="matic-network">Polygon (MATIC)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Amount</label>
+          <input type="number" id="amountInput" step="any" placeholder="0.00" required>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="cancel-btn" onclick="closeModal()">Cancel</button>
+          <button type="submit" class="save-btn">Add</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Coin metadata
+    const coinMeta = {
+      'bitcoin': { symbol: 'BTC', icon: '₿', name: 'Bitcoin' },
+      'ethereum': { symbol: 'ETH', icon: 'Ξ', name: 'Ethereum' },
+      'solana': { symbol: 'SOL', icon: '◎', name: 'Solana' },
+      'cardano': { symbol: 'ADA', icon: '₳', name: 'Cardano' },
+      'ripple': { symbol: 'XRP', icon: '✕', name: 'XRP' },
+      'dogecoin': { symbol: 'DOGE', icon: '🐕', name: 'Dogecoin' },
+      'polkadot': { symbol: 'DOT', icon: '●', name: 'Polkadot' },
+      'chainlink': { symbol: 'LINK', icon: '⬡', name: 'Chainlink' },
+      'avalanche-2': { symbol: 'AVAX', icon: '🔺', name: 'Avalanche' },
+      'matic-network': { symbol: 'MATIC', icon: '⬡', name: 'Polygon' }
+    };
+
+    // Load holdings from localStorage
+    let holdings = JSON.parse(localStorage.getItem('cryptoHoldings') || '[]');
+    let prices = {};
+
+    // Fetch prices from CoinGecko
+    async function fetchPrices() {
+      const ids = [...new Set(holdings.map(h => h.coinId))];
+      if (ids.length === 0) {
+        renderHoldings();
+        return;
+      }
+      
+      try {
+        const res = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${ids.join(',')}&vs_currencies=usd&include_24hr_change=true`);
+        prices = await res.json();
+        renderHoldings();
+      } catch (err) {
+        console.error('Failed to fetch prices:', err);
+        document.getElementById('holdingsList').innerHTML = '<div class="empty-state"><div class="icon">⚠️</div><p>Failed to load prices. Please try again.</p></div>';
+      }
+    }
+
+    // Render holdings
+    function renderHoldings() {
+      const container = document.getElementById('holdingsList');
+      
+      if (holdings.length === 0) {
+        container.innerHTML = '<div class="empty-state"><div class="icon">📦</div><p>No holdings yet. Add your first coin!</p></div>';
+        updateSummary(0, 0);
+        return;
+      }
+
+      let totalValue = 0;
+      let totalChange = 0;
+
+      let html = '';
+      holdings.forEach((holding, index) => {
+        const meta = coinMeta[holding.coinId] || { symbol: '?', icon: '?', name: holding.coinId };
+        const priceData = prices[holding.coinId] || { usd: 0, usd_24h_change: 0 };
+        const value = holding.amount * priceData.usd;
+        const change24h = priceData.usd_24h_change || 0;
+        const changeValue = value * (change24h / 100);
+
+        totalValue += value;
+        totalChange += changeValue;
+
+        html += `
+          <div class="holding-row">
+            <div class="coin-info">
+              <div class="coin-icon">${meta.icon}</div>
+              <div>
+                <div class="coin-name">${meta.name}</div>
+                <div class="coin-symbol">${meta.symbol}</div>
+              </div>
+            </div>
+            <div>${formatNumber(holding.amount)}</div>
+            <div>$${formatNumber(priceData.usd)}</div>
+            <div class="${change24h >= 0 ? 'change-positive' : 'change-negative'}">
+              ${change24h >= 0 ? '+' : ''}${change24h.toFixed(2)}%
+            </div>
+            <div>$${formatNumber(value)}</div>
+            <button class="delete-btn" onclick="deleteHolding(${index})">🗑️</button>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+      updateSummary(totalValue, totalChange);
+    }
+
+    function updateSummary(total, change) {
+      document.getElementById('totalValue').textContent = '$' + formatNumber(total);
+      
+      const changeEl = document.getElementById('totalChange');
+      changeEl.textContent = (change >= 0 ? '+$' : '-$') + formatNumber(Math.abs(change));
+      changeEl.className = 'summary-value ' + (change >= 0 ? 'positive' : 'negative');
+      
+      document.getElementById('holdingsCount').textContent = holdings.length;
+    }
+
+    function formatNumber(num) {
+      if (num >= 1000000) return (num / 1000000).toFixed(2) + 'M';
+      if (num >= 1000) return (num / 1000).toFixed(2) + 'K';
+      if (num >= 1) return num.toFixed(2);
+      return num.toFixed(6);
+    }
+
+    // Modal controls
+    function openModal() {
+      document.getElementById('modal').classList.add('active');
+    }
+
+    function closeModal() {
+      document.getElementById('modal').classList.remove('active');
+      document.getElementById('addForm').reset();
+    }
+
+    // Add holding
+    function addHolding(e) {
+      e.preventDefault();
+      const coinId = document.getElementById('coinSelect').value;
+      const amount = parseFloat(document.getElementById('amountInput').value);
+
+      // Check if already exists
+      const existing = holdings.find(h => h.coinId === coinId);
+      if (existing) {
+        existing.amount += amount;
+      } else {
+        holdings.push({ coinId, amount });
+      }
+
+      localStorage.setItem('cryptoHoldings', JSON.stringify(holdings));
+      closeModal();
+      fetchPrices();
+    }
+
+    // Delete holding
+    function deleteHolding(index) {
+      holdings.splice(index, 1);
+      localStorage.setItem('cryptoHoldings', JSON.stringify(holdings));
+      renderHoldings();
+    }
+
+    // Close modal on overlay click
+    document.getElementById('modal').addEventListener('click', (e) => {
+      if (e.target.id === 'modal') closeModal();
+    });
+
+    // Initial load
+    fetchPrices();
+
+    // Refresh prices every 60 seconds
+    setInterval(fetchPrices, 60000);
+  </script>
+</body>
+</html>
